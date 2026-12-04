@@ -1,0 +1,20 @@
+# Entorno virtual y cachés de Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Versión anterior del script
+main_v1.py
+
+# Pesos de modelos (muy pesados, no se suben al repo)
+*.pt
+
+# Grabaciones locales (el demo se sube como adjunto en GitHub)
+grabaciones/
+
+# Editor / sistema
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
