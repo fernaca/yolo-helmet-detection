@@ -6,7 +6,8 @@ The app reads a webcam feed, detects people with and without helmets, and raises
 
 ## Demo
 
-<!-- Drag the recorded `_web.mp4` here when editing this file on GitHub -->
+https://github.com/user-attachments/assets/74b9ed2a-71d4-4e98-b147-5d6e1440d858
+
 
 ## Features
 
