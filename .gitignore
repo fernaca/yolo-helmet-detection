@@ -11,7 +11,7 @@ main_v1.py
 *.pt
 
 # Grabaciones locales (el demo se sube como adjunto en GitHub)
-grabaciones/
+recordings/
 
 # Editor / sistema
 .vscode/

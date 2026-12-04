@@ -47,7 +47,7 @@ danger_zone = {
 blink_interval = 0.5  # Segundos entre cambios
 
 # Grabación de la salida (tecla 'r' para empezar/parar)
-RECORDINGS_DIR = Path(__file__).parent / "grabaciones"
+RECORDINGS_DIR = Path(__file__).parent / "recordings"
 
 
 def is_person_in_danger_zone(box, danger_zone) -> bool:
@@ -71,11 +71,11 @@ def load_model(path: str) -> YOLO:
     """Carga el modelo YOLO, cortando con un mensaje claro si falla"""
     model_file = Path(__file__).parent / path
     if not model_file.exists():
-        sys.exit(f"ERROR: no se encontró el modelo '{model_file}'")
+        sys.exit(f"ERROR: model not found: '{model_file}'")
     try:
         return YOLO(str(model_file))
     except Exception as e:
-        sys.exit(f"ERROR: no se pudo cargar el modelo '{model_file}': {e}")
+        sys.exit(f"ERROR: could not load model '{model_file}': {e}")
 
 
 def draw_danger_zone(frame, in_danger: bool, show_red: bool) -> None:
@@ -89,24 +89,24 @@ def draw_danger_zone(frame, in_danger: bool, show_red: bool) -> None:
         cv2.rectangle(overlay, p1, p2, (0, 0, 255), -1)
         cv2.addWeighted(overlay, 0.4, frame, 0.6, 0, frame)
         cv2.rectangle(frame, p1, p2, (0, 0, 255), 4)
-        cv2.putText(frame, "PELIGRO!", text_pos,
+        cv2.putText(frame, "DANGER!", text_pos,
                     cv2.FONT_HERSHEY_DUPLEX, 1, (255, 255, 255), 3)
     else:
         cv2.rectangle(overlay, p1, p2, (0, 255, 255), -1)
         cv2.addWeighted(overlay, 0.2, frame, 0.8, 0, frame)
         cv2.rectangle(frame, p1, p2, (0, 255, 255), 2)
-        cv2.putText(frame, "Zona Peligrosa", text_pos,
+        cv2.putText(frame, "Danger Zone", text_pos,
                     cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 0), 2)
 
 
 def draw_helmet_status(frame, person_seen: bool, helmet_confirmed: bool) -> None:
     """Muestra abajo a la izquierda el estado del casco ya estabilizado"""
     if not person_seen:
-        text, color = "Sin persona", (200, 200, 200)
+        text, color = "No person", (200, 200, 200)
     elif helmet_confirmed:
-        text, color = "CON CASCO", (0, 200, 0)
+        text, color = "HELMET ON", (0, 200, 0)
     else:
-        text, color = "SIN CASCO", (0, 0, 255)
+        text, color = "NO HELMET", (0, 0, 255)
 
     h = frame.shape[0]
     cv2.rectangle(frame, (0, h - 45), (260, h), (0, 0, 0), -1)
@@ -118,19 +118,19 @@ def start_recording(frame, fps: float):
     try:
         RECORDINGS_DIR.mkdir(exist_ok=True)
     except OSError as e:
-        print(f"ERROR: no se pudo crear la carpeta de grabaciones: {e}")
+        print(f"ERROR: could not create recordings folder: {e}")
         return None, None
 
-    path = RECORDINGS_DIR / f"salida_{datetime.now():%Y%m%d_%H%M%S}.mp4"
+    path = RECORDINGS_DIR / f"output_{datetime.now():%Y%m%d_%H%M%S}.mp4"
     h, w = frame.shape[:2]
     # Se graba a los FPS reales del loop para que el video no quede acelerado
     fps = max(1.0, min(fps, 30.0))
     writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
     if not writer.isOpened():
-        print(f"ERROR: no se pudo crear el video '{path}'")
+        print(f"ERROR: could not create video '{path}'")
         return None, None
 
-    print(f"Grabando en {path} a {fps:.1f} FPS...")
+    print(f"Recording to {path} at {fps:.1f} FPS...")
     return writer, path
 
 
@@ -141,7 +141,7 @@ def convert_for_web(path: Path) -> None:
     """
     ffmpeg = shutil.which("ffmpeg")
     if ffmpeg is None:
-        print("Aviso: no se encontró ffmpeg; queda solo el .mp4 original.")
+        print("Warning: ffmpeg not found; only the original .mp4 was kept.")
         return
 
     out = path.with_name(path.stem + "_web.mp4")
@@ -150,18 +150,18 @@ def convert_for_web(path: Path) -> None:
            "-movflags", "+faststart", str(out)]
     try:
         subprocess.run(cmd, check=True)
-        print(f"Video para web: {out}")
+        print(f"Web-ready video: {out}")
     except (subprocess.CalledProcessError, OSError) as e:
-        print(f"ERROR al convertir con ffmpeg: {e}")
+        print(f"ERROR converting with ffmpeg: {e}")
 
 
 def main() -> None:
     model = load_model(MODEL_PATH)
-    print(f"Modelo: {MODEL_PATH} | clases: {model.names}")
+    print(f"Model: {MODEL_PATH} | classes: {model.names}")
 
     cap = cv2.VideoCapture(CAMERA_INDEX)
     if not cap.isOpened():
-        sys.exit(f"ERROR: no se pudo abrir la cámara {CAMERA_INDEX}")
+        sys.exit(f"ERROR: could not open camera {CAMERA_INDEX}")
 
     helmet_history = deque(maxlen=HELMET_WINDOW)
     last_blink_time = time.time()
@@ -171,13 +171,13 @@ def main() -> None:
     fps_estimate = 10.0          # Promedio móvil de los FPS reales del loop
     last_frame_time = time.time()
 
-    print("Teclas: 'r' = grabar/parar, 'q' = salir")
+    print("Keys: 'r' = start/stop recording, 'q' = quit")
 
     try:
         while True:
             ret, frame = cap.read()
             if not ret:
-                print("No se pudo leer un frame de la cámara, saliendo.")
+                print("Could not read a frame from the camera, exiting.")
                 break
 
             # Espejar la imagen horizontalmente
@@ -237,7 +237,7 @@ def main() -> None:
                 cv2.putText(annotated_frame, "REC", (annotated_frame.shape[1] - 85, 33),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
 
-            cv2.imshow("Deteccion de cascos", annotated_frame)
+            cv2.imshow("Helmet Detection", annotated_frame)
 
             key = cv2.waitKey(1) & 0xFF
             if key == ord('q'):
@@ -248,15 +248,15 @@ def main() -> None:
                 else:
                     writer.release()
                     writer = None
-                    print(f"Grabación guardada: {record_path}")
+                    print(f"Recording saved: {record_path}")
                     convert_for_web(record_path)
     except KeyboardInterrupt:
-        print("Interrumpido por el usuario.")
+        print("Interrupted by user.")
     finally:
         # Si se sale grabando, cerrar y convertir igual el video
         if writer is not None:
             writer.release()
-            print(f"Grabación guardada: {record_path}")
+            print(f"Recording saved: {record_path}")
             convert_for_web(record_path)
         cap.release()
         cv2.destroyAllWindows()

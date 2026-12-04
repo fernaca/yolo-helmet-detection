@@ -15,7 +15,7 @@ The app reads a webcam feed, detects people with and without helmets, and raises
 - **Fewer false positives**:
   - A confidence threshold for each class, with a stricter one for `helmet`.
   - Temporal smoothing: a helmet is confirmed only if it shows up in 7 of the last 10 frames.
-- **Status overlay**: `CON CASCO` (helmet on) / `SIN CASCO` (no helmet) / `Sin persona` (nobody detected).
+- **Status overlay**: `HELMET ON` / `NO HELMET` / `No person`.
 - **Built-in recording**: press `r` to record the annotated output. The video is converted to H.264 automatically so it plays in browsers.
 
 ## Model
@@ -61,7 +61,7 @@ python main.py
 
 | Key | Action |
 |---|---|
-| `r` | Start / stop recording (saved to `grabaciones/`) |
+| `r` | Start / stop recording (saved to `recordings/`) |
 | `q` | Quit |
 
 ## Configuration
